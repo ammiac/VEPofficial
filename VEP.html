@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoidEXP — Официальный портал и магазин Terraria</title>
+  <style>
+    :root {
+      --bg-dark: #06050c;
+      --bg-panel: rgba(16, 14, 30, 0.85);
+      --primary: #8a4fff;
+      --primary-bright: #b48aff;
+      --primary-glow: rgba(138, 79, 255, 0.45);
+      --accent: #00e5ff;
+      --accent-glow: rgba(0, 229, 255, 0.35);
+      --crimson: #ff3b6b;
+      --gold: #ffb800;
+      --success: #00e676;
+      --text-main: #f6f4ff;
+      --text-muted: #9b94b8;
+      --border: rgba(138, 79, 255, 0.28);
+      --border-light: rgba(255, 255, 255, 0.08);
+    }
+
+    body.theme-cyan {
+      --primary: #00b8d4;
+      --primary-bright: #5ce1e6;
+      --primary-glow: rgba(0, 229, 255, 0.42);
+      --border: rgba(0, 229, 255, 0.28);
+    }
+
+    body.theme-crimson {
+      --primary: #e91e63;
+      --primary-bright: #ff6090;
+      --primary-glow: rgba(255, 59, 107, 0.42);
+      --border: rgba(255, 59, 107, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+      background-image:
+        radial-gradient(circle at 12% 10%, var(--primary-glow) 0%, transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(0, 229, 255, 0.12) 0%, transparent 40%);
+    }
+
+    #void-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .live-ticker {
+      background: rgba(10, 8, 20, 0.95);
+      border-bottom: 1px solid var(--border-light);
+      padding: 7px 16px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      flex-shrink: 0;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(6, 5, 12, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #3f15a8);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .brand-text {
+      font-weight: 900;
+      font-size: 21px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff, var(--primary-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    .nav-btn.active {
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .profile-chip:hover { background: rgba(255, 255, 255, 0.1); }
+    .bal-tag { color: var(--success); }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-light);
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover { border-color: var(--primary); }
+
+    main {
+      flex: 1;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    .tab-section { display: none; animation: fadeIn 0.3s ease; }
+    .tab-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      text-align: center;
+      padding: 52px 24px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      background: rgba(138, 79, 255, 0.16);
+      border: 1px solid var(--primary);
+      color: var(--primary-bright);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 52px);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--primary-bright), #00e5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 660px;
+      margin: 0 auto 28px;
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+
+    .btn-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #571fd6);
+      color: #fff;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px var(--primary-glow);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 14px 24px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--primary); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+      margin-bottom: 28px;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      backdrop-filter: blur(12px);
+    }
+
+    .section-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .section-sub { color: var(--text-muted); font-size: 14.5px; margin-bottom: 24px; }
+
+    .social-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      transition: 0.2s;
+    }
+
+    .social-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+
+    .news-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .news-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .news-date { font-size: 12px; color: var(--primary-bright); font-weight: 700; margin-bottom: 4px; }
+    .news-title { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+    .news-desc { font-size: 14px; color: var(--text-muted); }
+
+    .boss-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .boss-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .boss-card:hover { border-color: var(--primary); }
+    .boss-card.defeated { border-color: rgba(0, 230, 118, 0.4); background: rgba(0, 230, 118, 0.06); }
+    .boss-status { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 7px; }
+    .boss-card.defeated .boss-status { background: rgba(0, 230, 118, 0.18); color: var(--success); }
+    .boss-card:not(.defeated) .boss-status { background: rgba(255, 184, 0, 0.15); color: var(--gold); }
+
+    .tier-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: 0.22s;
+    }
+
+    .tier-card:hover { transform: translateY(-4px); }
+    .tier-card.selected { border-color: var(--primary); box-shadow: 0 0 28px var(--primary-glow); background: rgba(138, 79, 255, 0.12); }
+
+    .tier-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      background: rgba(138, 79, 255, 0.2);
+      color: var(--primary-bright);
+    }
+
+    .tier-name { font-size: 26px; font-weight: 900; margin-bottom: 4px; }
+    .tier-price { font-size: 32px; font-weight: 900; margin-bottom: 16px; }
+    .tier-price span { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+    .tier-perks { list-style: none; margin-bottom: 20px; flex: 1; }
+    .tier-perks li { font-size: 14px; color: #ddd7f3; margin-bottom: 9px; display: flex; gap: 8px; }
+    .tier-perks li::before { content: "✦"; color: var(--primary-bright); }
+
+    .case-box {
+      background: linear-gradient(145deg, rgba(24, 18, 48, 0.92), rgba(14, 11, 28, 0.95));
+      border: 1px solid var(--primary);
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 0 35px rgba(138, 79, 255, 0.18);
+    }
+
+    .roulette-viewport {
+      position: relative;
+      width: 100%;
+      height: 126px;
+      background: #07060e;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .roulette-pointer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: var(--gold);
+      box-shadow: 0 0 14px var(--gold);
+      transform: translateX(-50%);
+      z-index: 10;
+    }
+
+    .roulette-track {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 12px;
+      padding-left: 12px;
+      will-change: transform;
+    }
+
+    .roulette-item {
+      flex: 0 0 140px;
+      height: 98px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 4px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      user-select: none;
+    }
+
+    .roulette-item.rarity-rare { border-bottom-color: var(--accent); background: rgba(0, 229, 255, 0.07); }
+    .roulette-item.rarity-epic { border-bottom-color: var(--primary); background: rgba(138, 79, 255, 0.12); }
+    .roulette-item.rarity-legend { border-bottom-color: var(--crimson); background: rgba(255, 59, 107, 0.14); }
+    .roulette-item.rarity-gold { border-bottom-color: var(--gold); background: rgba(255, 184, 0, 0.14); }
+
+    .roulette-icon { font-size: 26px; margin-bottom: 4px; }
+    .roulette-label { font-size: 12.5px; font-weight: 800; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 7px; }
+    .form-control {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(6, 5, 12, 0.85);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+    textarea.form-control { min-height: 105px; resize: vertical; }
+
+    .rule-item {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 18px 20px;
+      border-left: 4px solid var(--primary);
+      margin-bottom: 12px;
+      border-radius: 0 14px 14px 0;
+    }
+    .rule-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .rule-title { font-weight: 700; font-size: 16px; }
+    .rule-punishment { font-size: 12px; padding: 3px 10px; border-radius: 7px; background: rgba(255, 59, 107, 0.16); color: #ff8ea9; font-weight: 700; }
+    .rule-desc { font-size: 14px; color: var(--text-muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 9, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      background: #120f24;
+      border: 1px solid var(--primary);
+      border-radius: 24px;
+      padding: 30px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 40px var(--primary-glow);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #18142e;
+      border: 1px solid var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 600;
+      transform: translateY(130px);
+      opacity: 0;
+      transition: 0.28s;
+      z-index: 300;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    footer {
+      text-align: center;
+      padding: 24px 20px;
+      border-top: 1px solid var(--border-light);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .nav-container { flex-wrap: wrap; }
+      .nav-links { order: 3; width: 100%; justify-content: space-between; }
+      .nav-btn { flex: 1; padding: 8px 6px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="void-canvas"></canvas>
+
+  <div class="live-ticker">
+    <span class="live-dot"></span>
+    <span id="live-feed-text">VoidEXP • Игрок ShadowSlayer открыл Донат-Кейс за 250 ₽ и выбил Luxury!</span>
+  </div>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand" data-nav="home">
+        <div class="brand-icon">V</div>
+        <div class="brand-text">VoidEXP</div>
+      </div>
+
+      <nav class="nav-links">
+        <button type="button" class="nav-btn active" data-nav="home">Главная</button>
+        <button type="button" class="nav-btn" data-nav="donate">Магазин и Кейсы</button>
+        <button type="button" class="nav-btn" data-nav="cabinet">Кабинет</button>
+        <button type="button" class="nav-btn" data-nav="rules">Правила</button>
+        <button type="button" class="nav-btn" data-nav="support">Обращения</button>
+      </nav>
+
+      <div class="header-right">
+        <div class="profile-chip" data-nav="cabinet" title="Открыть личный кабинет">
+          <span id="header-nick">Гость</span>
+          <span class="bal-tag" id="header-bal">0 ₽</span>
+        </div>
+        <button type="button" class="icon-btn" id="theme-btn" title="Сменить неоновый акцент">🎨</button>
+        <button type="button" class="icon-btn" id="sound-btn" title="Звук интерфейса">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-home" class="tab-section active">
+      <div class="hero">
+        <div class="badge">Terraria Server • Скоро открытие</div>
+        <h1>Добро пожаловать на <span>VoidEXP</span></h1>
+        <p>
+          Официальный портал и магазин сервера Terraria <strong>VoidEXP</strong>.
+          Приобретайте привилегии, испытывайте удачу в донат-кейсах за 250 ₽, следите за прогрессом мира и отправляйте обращения администрации.
+        </p>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" data-nav="donate">Магазин и Кейсы 🚀</button>
+          <button type="button" class="btn-secondary" data-nav="cabinet">Личный кабинет</button>
+          <button type="button" class="btn-secondary" data-nav="rules">Правила сервера</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="social-card">
+          <div>
+            <div style="font-size: 12px; color: var(--primary-bright); font-weight: 800; margin-bottom: 4px;">СООБЩЕСТВО</div>
+            <h3 style="font-size: 19px; margin-bottom: 4px;">Discord Сервер VoidEXP</h3>
+            <p style="font-size: 13.5px; color: var(--text-muted);">Общение игроков, поиск напарников и розыгрыши привилегий.</p>
+          </div>
+          <button type="button" class="btn-primary" onclick="showToast('Впишите вашу ссылку на Discord в код кнопки')">Перейти</button>
+        </div>
+
+        <div class="social-card">
+          <div>
+            <div style="font-size: 12px; color: var(--accent); font-weight: 800; margin-bottom: 4px;">НОВОСТИ И АНОНСЫ</div>
+            <h3 style="font-size: 19px; margin-bottom: 4px;">Telegram Канал VoidEXP</h3>
+            <p style="font-size: 13.5px; color: var(--text-muted);">Точная дата открытия, IP-адрес сервера и промокоды на скидки.</p>
+          </div>
+          <button type="button" class="btn-secondary" onclick="showToast('Впишите вашу ссылку на Telegram в код кнопки')">Открыть</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 style="font-size: 20px; margin-bottom: 14px;">📰 Лента обновлений VoidEXP</h3>
+          <div class="news-item">
+            <div class="news-date">Скоро запуск • Обновление портала</div>
+            <div class="news-title">Запущен единый портал и магазин VoidEXP</div>
+            <div class="news-desc">Теперь личный кабинет, донат-магазин, рулетка кейсов за 250 ₽ и свод правил собраны в одном месте.</div>
+          </div>
+          <div class="news-item">
+            <div class="news-date">Подготовка мира • Terraria</div>
+            <div class="news-title">Настройка приватов и стартовых китов</div>
+            <div class="news-desc">Администрация завершает балансировку привилегий VIP, Luxury и Кортик перед стартом сезона.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size: 20px; margin-bottom: 6px;">⚔️ Прогресс боссов мира (Трекер)</h3>
+          <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">Нажимайте на босса, чтобы отмечать статус прохождения сезона:</p>
+          <div class="boss-grid" id="boss-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-donate" class="tab-section">
+      <h2 class="section-title">Магазин привилегий и Донат-Кейс</h2>
+      <p class="section-sub">Покупайте привилегии навсегда или испытайте удачу в рулетке кейса за <strong>250 ₽</strong>.</p>
+
+      <div class="case-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <span class="badge" style="margin-bottom: 8px;">Рулетка удачи</span>
+            <h3 style="font-size: 24px; font-weight: 900;">Донат-Кейс VoidEXP — 250 ₽</h3>
+            <p style="font-size: 14px; color: var(--text-muted);">Выпадают: <strong>VIP</strong>, <strong>Luxury</strong>, легендарный <strong>Кортик</strong> или бонус на баланс до <strong>500 ₽</strong>!</p>
+          </div>
+          <button type="button" class="btn-primary" id="spin-case-btn">Открыть кейс за 250 ₽ 🎰</button>
+        </div>
+
+        <div class="roulette-viewport">
+          <div class="roulette-pointer"></div>
+          <div class="roulette-track" id="roulette-track"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-muted);">
+          <span>Ваш баланс: <strong id="case-bal-display" style="color: var(--success);">0 ₽</strong> (можно пополнить в Кабинете)</span>
+          <span id="last-drop-label">Последний выигрыш: —</span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="tier-card selected" data-tier="VIP" data-price="200">
+          <span class="tier-badge">Старт</span>
+          <div class="tier-name">VIP</div>
+          <div class="tier-price">200 ₽ <span>/ навсегда</span></div>
+          <ul class="tier-perks">
+            <li>Уникальный префикс [VIP] в чате</li>
+            <li>Стартовые кит-наборы</li>
+            <li>Дополнительные точки дома (/sethome)</li>
+            <li>Приоритетный вход на сервер</li>
+          </ul>
+          <button type="button" class="btn-primary" style="width: 100%;">Выбрано: VIP</button>
+        </div>
+
+        <div class="tier-card" data-tier="Luxury" data-price="400">
+          <span class="tier-badge" style="color: var(--accent);">Популярное</span>
+          <div class="tier-name">Luxury</div>
+          <div class="tier-price">400 ₽ <span>/ навсегда</span></div>
+          <ul class="tier-perks">
+            <li>Все возможности привилегии VIP</li>
+            <li>Цветной ник и префикс [Luxury]</li>
+            <li>Расширенный приват территорий</li>
+            <li>Эксклюзивные косметические эффекты</li>
+          </ul>
+          <button type="button" class="btn-secondary" style="width: 100%;">Выбрать Luxury</button>
+        </div>
+
+        <div class="tier-card" data-tier="Кортик" data-price="900">
+          <span class="tier-badge" style="color: var(--crimson);">Максимум</span>
+          <div class="tier-name">Кортик</div>
+          <div class="tier-price">900 ₽ <span>/ навсегда</span></div>
+          <ul class="tier-perks">
+            <li>Все возможности VIP и Luxury</li>
+            <li>Легендарный префикс [Кортик]</li>
+            <li>Максимальные лимиты приватов и варпов</li>
+            <li>Прямая связь и бонусы от администрации</li>
+          </ul>
+          <button type="button" class="btn-secondary" style="width: 100%;">Выбрать Кортик</button>
+        </div>
+      </div>
+
+      <div class="panel" style="max-width: 620px; margin: 0 auto;">
+        <h3 style="font-size: 20px; margin-bottom: 16px;">Оформление покупки: <span id="checkout-tier-name" style="color: var(--primary-bright);">VIP</span></h3>
+        <form id="donate-form">
+          <div class="form-group">
+            <label for="donate-nick">Ник в Террарии</label>
+            <input type="text" id="donate-nick" class="form-control" placeholder="Введите ваш игровой ник..." required />
+          </div>
+          <div class="form-group">
+            <label for="donate-amount">Стоимость товара (₽)</label>
+            <input type="number" id="donate-amount" class="form-control" value="200" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="promo-code">Промокод (попробуйте VOID10)</label>
+            <div style="display: flex; gap: 10px;">
+              <input type="text" id="promo-code" class="form-control" placeholder="Введите промокод..." />
+              <button type="button" class="btn-secondary" id="apply-promo-btn">Применить</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%;">Перейти к оплате 🚀</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-cabinet" class="tab-section">
+      <h2 class="section-title">Личный кабинет игрока</h2>
+      <p class="section-sub">Управляйте своим игровым профилем, балансом для кейсов и активной привилегией.</p>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 style="font-size: 19px; margin-bottom: 16px;">👤 Профиль Terraria</h3>
+          <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 14px; margin-bottom: 18px;">
+            <div style="font-size: 13px; color: var(--text-muted);">Текущий ник:</div>
+            <div id="cab-nick-view" style="font-size: 20px; font-weight: 800; margin-bottom: 10px;">Не указан</div>
+            <div style="font-size: 13px; color: var(--text-muted);">Активная привилегия:</div>
+            <div id="cab-rank-view" style="font-size: 18px; font-weight: 800; color: var(--primary-bright);">Игрок</div>
+          </div>
+
+          <form id="profile-form">
+            <div class="form-group">
+              <label for="profile-nick-input">Привязать / изменить ник в Террарии</label>
+              <input type="text" id="profile-nick-input" class="form-control" placeholder="Ваш ник на сервере..." required />
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Сохранить профиль</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size: 19px; margin-bottom: 16px;">💰 Баланс и пополнение</h3>
+          <div style="background: rgba(0, 230, 118, 0.08); border: 1px solid rgba(0, 230, 118, 0.3); padding: 18px; border-radius: 14px; margin-bottom: 18px;">
+            <div style="font-size: 13px; color: var(--text-muted);">Доступно на счёте:</div>
+            <div id="cab-bal-view" style="font-size: 32px; font-weight: 900; color: var(--success);">0 ₽</div>
+          </div>
+
+          <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px;">Быстрое пополнение (демо-режим для проверки кейсов):</p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn-secondary" onclick="topUpBalance(250)">+ 250 ₽ (1 кейс)</button>
+            <button type="button" class="btn-secondary" onclick="topUpBalance(500)">+ 500 ₽ (2 кейса)</button>
+            <button type="button" class="btn-secondary" onclick="topUpBalance(1000)">+ 1000 ₽</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-rules" class="tab-section">
+      <h2 class="section-title">Правила сервера VoidEXP</h2>
+      <p class="section-sub">Соблюдайте правила сервера для комфортной и честной игры.</p>
+
+      <div class="form-group">
+        <input type="text" id="rule-search" class="form-control" placeholder="🔍 Поиск по правилам (например: гриферство, чат, читы)..." />
+      </div>
+
+      <div id="rules-list">
+        <div class="rule-item">
+          <div class="rule-header">
+            <span class="rule-title">1. Общее поведение</span>
+            <span class="rule-punishment">Мут / Бан до 7 дн.</span>
+          </div>
+          <p class="rule-desc">Запрещены проявления токсичности, оскорбления игроков и администрации, флуд, капс и спам в игровом чате.</p>
+        </div>
+        <div class="rule-item">
+          <div class="rule-header">
+            <span class="rule-title">2. Гриферство</span>
+            <span class="rule-punishment">Бан от 14 дн. / Перманент</span>
+          </div>
+          <p class="rule-desc">Запрещено ломать, взрывать, заливать жидкостями или иным способом портить чужие постройки без согласия владельца.</p>
+        </div>
+        <div class="rule-item">
+          <div class="rule-header">
+            <span class="rule-title">3. Стороннее ПО и дюп</span>
+            <span class="rule-punishment">Перманентный бан</span>
+          </div>
+          <p class="rule-desc">Запрещено использование чит-клиентов, взломанных персонажей, сторонних инвентарей и уязвимостей игры для получения предметов.</p>
+        </div>
+        <div class="rule-item">
+          <div class="rule-header">
+            <span class="rule-title">4. Уважение к миру и боссам</span>
+            <span class="rule-punishment">Предупреждение / Кик</span>
+          </div>
+          <p class="rule-desc">Запрещено намеренно срывать призыв боссов другим игрокам, блокировать спавн и создавать лаг-машины.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-support" class="tab-section">
+      <h2 class="section-title">Свод Администрации</h2>
+      <p class="section-sub">Направьте жалобу на нарушителя, подайте апелляцию бана или сообщите о баге.</p>
+
+      <div class="grid-2">
+        <div class="panel">
+          <form id="ticket-form">
+            <div class="form-group">
+              <label for="ticket-type">Тип обращения</label>
+              <select id="ticket-type" class="form-control">
+                <option value="Жалоба на игрока">Жалоба на игрока</option>
+                <option value="Апелляция бана">Апелляция бана</option>
+                <option value="Сообщить о баге в Террарии">Сообщить о баге в Террарии</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ticket-nick">Никнейм игрока в Terraria</label>
+              <input type="text" id="ticket-nick" class="form-control" placeholder="Ваш ник или ник нарушителя..." required />
+            </div>
+            <div class="form-group">
+              <label for="ticket-text">Суть обращения</label>
+              <textarea id="ticket-text" class="form-control" placeholder="Подробно опишите ситуацию..." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Отправить в Свод Администрации</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size: 18px; margin-bottom: 14px;">Ваши недавние обращения</h3>
+          <div id="tickets-history">
+            <p style="font-size: 14px; color: var(--text-muted);">У вас пока нет отправленных обращений.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 VoidEXP Terraria Server. Все права защищены.
+  </footer>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal-card">
+      <div id="modal-emoji" style="font-size: 46px; margin-bottom: 10px;">🎉</div>
+      <h3 id="modal-title" style="font-size: 22px; margin-bottom: 10px;">Готово!</h3>
+      <p id="modal-body" style="color: var(--text-muted); font-size: 14.5px; line-height: 1.65; margin-bottom: 22px;"></p>
+      <button type="button" class="btn-primary" style="width: 100%;" id="modal-close">Отлично</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      nick: localStorage.getItem('vexp_nick') || '',
+      rank: localStorage.getItem('vexp_rank') || 'Игрок',
+      balance: Number(localStorage.getItem('vexp_bal') || 0),
+      selectedTier: 'VIP',
+      basePrice: 200,
+      discount: 0,
+      sound: true,
+      themeIdx: 0,
+      isSpinning: false
+    };
+
+    const themes = ['', 'theme-cyan', 'theme-crimson'];
+
+    const bossesData = [
+      { name: 'Глаз Ктулху', done: true },
+      { name: 'Стена Плоти', done: true },
+      { name: 'Близнецы', done: false },
+      { name: 'Скелетрон Прайм', done: false },
+      { name: 'Плантера', done: false },
+      { name: 'Лунный Лорд', done: false }
+    ];
+
+    const casePrizes = [
+      { label: '100 ₽ на счёт', icon: '💵', rarity: 'rare', type: 'bal', val: 100 },
+      { label: 'VIP Навсегда', icon: '⭐', rarity: 'epic', type: 'rank', val: 'VIP' },
+      { label: '250 ₽ на счёт', icon: '💰', rarity: 'rare', type: 'bal', val: 250 },
+      { label: 'Luxury Навсегда', icon: '💎', rarity: 'legend', type: 'rank', val: 'Luxury' },
+      { label: '150 ₽ на счёт', icon: '🪙', rarity: 'rare', type: 'bal', val: 150 },
+      { label: 'Кортик Навсегда', icon: '🗡️', rarity: 'gold', type: 'rank', val: 'Кортик' },
+      { label: '500 ₽ Джекпот', icon: '👑', rarity: 'gold', type: 'bal', val: 500 }
+    ];
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function openModal(emoji, title, htmlBody) {
+      document.getElementById('modal-emoji').textContent = emoji;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlBody;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('modal').classList.remove('open');
+    });
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    function beep(freq = 440, dur = 0.06) {
+      if (!state.sound || !AudioCtx) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.start();
+        o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function syncUI() {
+      localStorage.setItem('vexp_nick', state.nick);
+      localStorage.setItem('vexp_rank', state.rank);
+      localStorage.setItem('vexp_bal', String(state.balance));
+
+      document.getElementById('header-nick').textContent = state.nick || 'Гость';
+      document.getElementById('header-bal').textContent = state.balance + ' ₽';
+      document.getElementById('cab-nick-view').textContent = state.nick || 'Не указан';
+      document.getElementById('cab-rank-view').textContent = state.rank;
+      document.getElementById('cab-bal-view').textContent = state.balance + ' ₽';
+      document.getElementById('case-bal-display').textContent = state.balance + ' ₽';
+
+      if (state.nick) {
+        document.getElementById('donate-nick').value = state.nick;
+        document.getElementById('profile-nick-input').value = state.nick;
+      }
+    }
+
+    window.topUpBalance = function (amt) {
+      state.balance += amt;
+      syncUI();
+      beep(620, 0.1);
+      showToast('Баланс пополнен на ' + amt + ' ₽!');
+    };
+
+    function switchTab(id) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const sec = document.getElementById('tab-' + id);
+      if (sec) sec.classList.add('active');
+      const btn = document.querySelector('.nav-btn[data-nav="' + id + '"]');
+      if (btn) btn.classList.add('active');
+      beep(460, 0.05);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-nav]').forEach(el => {
+      el.addEventListener('click', () => switchTab(el.getAttribute('data-nav')));
+    });
+
+    document.getElementById('theme-btn').addEventListener('click', () => {
+      state.themeIdx = (state.themeIdx + 1) % themes.length;
+      document.body.className = themes[state.themeIdx];
+      beep(520, 0.06);
+      showToast('Цветовая тема переключена');
+    });
+
+    document.getElementById('sound-btn').addEventListener('click', (e) => {
+      state.sound = !state.sound;
+      e.target.textContent = state.sound ? '🔊' : '🔇';
+      showToast(state.sound ? 'Звук включён' : 'Звук выключен');
+    });
+
+    function renderBosses() {
+      const grid = document.getElementById('boss-grid');
+      grid.innerHTML = bossesData.map((b, i) => `
+        <div class="boss-card ${b.done ? 'defeated' : ''}" onclick="toggleBoss(${i})">
+          <span style="font-weight:700; font-size:13.5px;">${b.name}</span>
+          <span class="boss-status">${b.done ? 'Побеждён ✓' : 'Ожидает'}</span>
+        </div>
+      `).join('');
+    }
+
+    window.toggleBoss = function (idx) {
+      bossesData[idx].done = !bossesData[idx].done;
+      renderBosses();
+      beep(500, 0.05);
+    };
+
+    const track = document.getElementById('roulette-track');
+    function buildRouletteStrip() {
+      const items = [];
+      for (let i = 0; i < 45; i++) {
+        const p = casePrizes[Math.floor(Math.random() * casePrizes.length)];
+        items.push(p);
+      }
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+      track.innerHTML = items.map(p => `
+        <div class="roulette-item rarity-${p.rarity}">
+          <div class="roulette-icon">${p.icon}</div>
+          <div class="roulette-label">${p.label}</div>
+        </div>
+      `).join('');
+      return items;
+    }
+
+    buildRouletteStrip();
+
+    document.getElementById('spin-case-btn').addEventListener('click', function () {
+      if (state.isSpinning) return;
+      if (state.balance < 250) {
+        showToast('Недостаточно средств! Пополните баланс в Кабинете (нужно 250 ₽)');
+        return;
+      }
+
+      state.balance -= 250;
+      syncUI();
+      state.isSpinning = true;
+      this.disabled = true;
+
+      const items = buildRouletteStrip();
+      const winIndex = 34;
+      const prize = items[winIndex];
+      const itemWidth = 152;
+      const viewportWidth = document.querySelector('.roulette-viewport').offsetWidth;
+      const offset = (winIndex * itemWidth) - (viewportWidth / 2) + 70;
+
+      requestAnimationFrame(() => {
+        track.style.transition = 'transform 4.2s cubic-bezier(0.12, 0.85, 0.18, 1)';
+        track.style.transform = `translateX(-${offset}px)`;
+      });
+
+      let tickCount = 0;
+      const tickInt = setInterval(() => {
+        beep(350 + (tickCount % 4) * 40, 0.03);
+        tickCount++;
+      }, 160);
+
+      setTimeout(() => {
+        clearInterval(tickInt);
+        state.isSpinning = false;
+        this.disabled = false;
+
+        if (prize.type === 'bal') {
+          state.balance += prize.val;
+        } else {
+          state.rank = prize.val;
+        }
+        syncUI();
+        document.getElementById('last-drop-label').innerHTML = `Последний выигрыш: <strong style="color:var(--gold)">${prize.label}</strong>`;
+        beep(780, 0.18);
+        openModal(prize.icon, 'Поздравляем с выигрышем!', `Из Донат-Кейса за 250 ₽ вам выпало:<br><strong style="color:#fff; font-size:18px;">${prize.label}</strong>`);
+      }, 4350);
+    });
+
+    document.querySelectorAll('.tier-card').forEach(card => {
+      card.addEventListener('click', () => {
+        state.selectedTier = card.getAttribute('data-tier');
+        state.basePrice = Number(card.getAttribute('data-price'));
+        document.querySelectorAll('.tier-card').forEach(c => {
+          c.classList.remove('selected');
+          const btn = c.querySelector('button');
+          btn.className = 'btn-secondary';
+          btn.textContent = 'Выбрать ' + c.getAttribute('data-tier');
+        });
+        card.classList.add('selected');
+        const activeBtn = card.querySelector('button');
+        activeBtn.className = 'btn-primary';
+        activeBtn.textContent = 'Выбрано: ' + state.selectedTier;
+
+        document.getElementById('checkout-tier-name').textContent = state.selectedTier;
+        const finalPrice = Math.round(state.basePrice * (1 - state.discount / 100));
+        document.getElementById('donate-amount').value = finalPrice;
+        beep(480, 0.05);
+      });
+    });
+
+    document.getElementById('apply-promo-btn').addEventListener('click', () => {
+      const code = document.getElementById('promo-code').value.trim().toUpperCase();
+      if (code === 'VOID10' || code === 'VOIDEXP') {
+        state.discount = 10;
+        document.getElementById('donate-amount').value = Math.round(state.basePrice * 0.9);
+        beep(660, 0.1);
+        showToast('Промокод активирован! Скидка 10%');
+      } else {
+        state.discount = 0;
+        document.getElementById('donate-amount').value = state.basePrice;
+        showToast('Промокод не найден');
+      }
+    });
+
+    document.getElementById('donate-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const nick = document.getElementById('donate-nick').value.trim();
+      const amt = document.getElementById('donate-amount').value;
+      state.nick = nick;
+      syncUI();
+      beep(720, 0.14);
+      openModal('🚀', 'Счёт сформирован!', `Игрок: <strong>${nick}</strong><br>Товар: <strong>${state.selectedTier}</strong><br>Сумма: <strong style="color:var(--success)">${amt} ₽</strong>`);
+    });
+
+    document.getElementById('profile-form').addEventListener('submit', e => {
+      e.preventDefault();
+      state.nick = document.getElementById('profile-nick-input').value.trim();
+      syncUI();
+      beep(620, 0.1);
+      showToast('Никнейм ' + state.nick + ' привязан к кабинету!');
+    });
+
+    document.getElementById('rule-search').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      document.querySelectorAll('.rule-item').forEach(item => {
+        item.style.display = item.innerText.toLowerCase().includes(q) ? 'block' : 'none';
+      });
+    });
+
+    function renderTickets() {
+      const saved = JSON.parse(localStorage.getItem('vexp_tickets') || '[]');
+      const box = document.getElementById('tickets-history');
+      if (!saved.length) return;
+      box.innerHTML = saved.map(t => `
+        <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-light); border-radius:12px; padding:12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); margin-bottom:4px;">
+            <span>${t.type} • ${t.date}</span>
+            <span style="color:var(--success); font-weight:700;">Отправлено ✓</span>
+          </div>
+          <div style="font-weight:700; font-size:14px;">Игрок: ${t.nick}</div>
+          <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">${t.text}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('ticket-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const saved = JSON.parse(localStorage.getItem('vexp_tickets') || '[]');
+      saved.unshift({
+        type: document.getElementById('ticket-type').value,
+        nick: document.getElementById('ticket-nick').value.trim(),
+        text: document.getElementById('ticket-text').value.trim(),
+        date: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+      });
+      localStorage.setItem('vexp_tickets', JSON.stringify(saved.slice(0, 5)));
+      e.target.reset();
+      renderTickets();
+      beep(650, 0.12);
+      showToast('Обращение отправлено в Свод Администрации!');
+    });
+
+    const feedEvents = [
+      'VoidEXP • Игрок ShadowSlayer открыл Донат-Кейс за 250 ₽ и выбил Luxury!',
+      'VoidEXP • Игрок TerrarianPro приобрёл статус Кортик навсегда!',
+      'VoidEXP • Используйте промокод VOID10 для скидки 10% на любую привилегию!',
+      'VoidEXP • Игрок MoonLordHunter выиграл 500 ₽ Джекпот из Донат-Кейса!'
+    ];
+    let feedIdx = 0;
+    setInterval(() => {
+      feedIdx = (feedIdx + 1) % feedEvents.length;
+      document.getElementById('live-feed-text').textContent = feedEvents[feedIdx];
+    }, 5500);
+
+    const canvas = document.getElementById('void-canvas');
+    const ctx = canvas.getContext('2d');
+    let dots = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      dots = Array.from({ length: 45 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.5,
+        vy: -Math.random() * 0.4 - 0.15
+      }));
+    }
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(138, 79, 255, 0.45)';
+      dots.forEach(d => {
+        d.y += d.vy;
+        if (d.y < 0) d.y = canvas.height;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    loop();
+
+    syncUI();
+    renderBosses();
+    renderTickets();
+  </script>
+</body>
+</html>
